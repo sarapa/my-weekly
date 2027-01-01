@@ -34,17 +34,12 @@ function icon(name) {
   return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${paths[name] || ""}</svg>`;
 }
 
-function kitten(pose = "sitting") {
-  return `<svg class="kitten-art kitten-${pose}" viewBox="0 0 96 96" role="img" aria-label="Kätzchen">
-    <path class="kitten-line" d="M22 66c-8 3-10 11-5 15 5 4 12 0 13-5M28 37 24 19l17 10m27 8 4-18-17 10"/>
-    <path class="kitten-face" d="M25 42c0-14 10-24 23-24s23 10 23 24v11c0 15-10 25-23 25S25 68 25 53V42Z"/>
-    <path class="kitten-line" d="M36 48h.1m23 0h.1m-13 8 2 2 2-2m-4 2c-2 4-6 5-9 3m13-3c2 4 6 5 9 3M26 54l-12-2m12 7-12 2m58-7 12-2m-12 7 12 2"/>
-    <path class="kitten-line kitten-body" d="M31 75c2 9 8 13 17 13s15-4 17-13"/>
-  </svg>`;
+function appIcon() {
+  return `<img class="app-icon" src="icons/icon.svg" alt="Sticky Dailies">`;
 }
 
-function mascot(status = "", pose = "sitting") {
-  return `<div class="mascot"><div class="mascot-bubble">${kitten(pose)}</div>${status ? `<div class="status-pill">${status}</div>` : ""}</div>`;
+function mascot(status = "") {
+  return `<div class="mascot"><div class="mascot-bubble">${appIcon()}</div>${status ? `<div class="status-pill">${status}</div>` : ""}</div>`;
 }
 
 function closeDialog() {
@@ -54,14 +49,14 @@ function closeDialog() {
   if (history.state?.overlay === "dialog") history.back();
 }
 
-function showDialog({ title, body, action = "OK", danger = false, pose = "sitting", cancel = true, onConfirm }) {
+function showDialog({ title, body, action = "OK", danger = false, cancel = true, onConfirm }) {
   document.getElementById("app-dialog")?.remove();
   history.pushState({ ...history.state, screen: currentScreen, overlay: "dialog" }, "", location.href);
   const dialog = document.createElement("div");
   dialog.id = "app-dialog";
   dialog.className = "dialog-scrim";
   dialog.innerHTML = `<section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
-    <div class="dialog-kitten">${kitten(pose)}</div>
+    <div class="dialog-icon">${appIcon()}</div>
     <h2 id="dialog-title">${title}</h2>
     <div class="dialog-body">${body}</div>
     <div class="dialog-actions">${cancel ? '<button type="button" class="text-button" data-dialog-cancel>Abbrechen</button>' : ""}<button type="button" class="${danger ? "danger" : "primary"}" data-dialog-confirm>${action}</button></div>
@@ -290,7 +285,7 @@ function renderSetup(isNewProgramLoading = false) {
   bottomNav.hidden = true;
   app.innerHTML = `
     <section class="panel">
-      ${mascot(pendingProgram ? "Programm bereit" : "Lade dein Programm", "waving")}
+      ${mascot(pendingProgram ? "Programm bereit" : "Lade dein Programm")}
       <h2 class="screen-title">Programm laden</h2>
       <label class="file-picker card">
         <span class="file-picker-title">Programmdatei</span>
@@ -312,7 +307,7 @@ function renderSetup(isNewProgramLoading = false) {
 function renderStorageError() {
   app.innerHTML = `
     <section class="panel">
-      ${mascot("Die Daten machen mir Sorgen", "worried")}
+      ${mascot("Die Daten machen mir Sorgen")}
       <h2 class="screen-title">Gespeicherte Daten unlesbar</h2>
       <div class="error-list"><ul><li>${esc(storageError)}</li></ul></div>
       <p class="reassurance">Dein aktuelles Programm bleibt unverändert.</p>
@@ -342,7 +337,6 @@ async function loadProgramFile(file, replacing) {
     showDialog({
       title: "Datei nicht geladen",
       body: `<p>Diese Datei ist kein gültiges Programm:</p><div class="error-list"><ul><li>${esc(error.message)}</li></ul></div><p class="reassurance">Dein aktuelles Programm bleibt unverändert.</p>`,
-      pose: "confused",
       cancel: false
     });
   }
@@ -405,7 +399,6 @@ function renderWeek() {
   const actualWeek = getCurrentWeek();
   const isCurrent = currentWeek === actualWeek;
   const beforeStart = isBeforeStart();
-  const future = isFutureWeek(currentWeek);
   const finished = dateSerial(today) >= dateSerial(state.startDate) + 70;
   const dailiesDoneToday = isCurrent && progress.dailies.some(date => date === today);
   const weekTitle = formatWeekRange(state.startDate, currentWeek).split(" · ")[1];
@@ -439,11 +432,9 @@ function renderWeek() {
     : dailiesDoneToday
       ? "Daily heute erledigt ✓"
       : finished && currentWeek === 10 ? "Geschafft!" : "";
-  const pose = beforeStart ? "stretching" : future ? "peeking" : finished && currentWeek === 10 ? "trophy" : "sitting";
-
   app.innerHTML = `
     <section class="panel">
-      ${mascot(mascotStatus, pose)}
+      ${mascot(mascotStatus)}
       <div class="week-head">
         <button id="week-prev" class="round-button" type="button" aria-label="Vorherige Woche" ${currentWeek === 1 ? "disabled" : ""}>‹</button>
         <div class="week-title"><h2>Woche ${currentWeek}</h2><span>${esc(weekTitle)}</span></div>
@@ -524,7 +515,7 @@ function renderProgress() {
   app.innerHTML = `
     <section class="panel">
       <h2 class="screen-title">Fortschritt</h2>
-      <div class="progress-ring-wrap"><div class="progress-ring" style="--progress:${totals.percent}%"><span>${totals.percent}%</span>${kitten("peeking")}</div></div>
+      <div class="progress-ring-wrap"><div class="progress-ring" style="--progress:${totals.percent}%"><span>${totals.percent}%</span>${appIcon()}</div></div>
       <div class="progress-stats">
         <div class="stat-tile daily-stat"><strong>Daily</strong><span>${totals.dailies} / 60</span></div>
         <div class="stat-tile core-stat"><strong>Core</strong><span>${totals.cores} / 20</span></div>
@@ -552,7 +543,7 @@ function renderSettings() {
         <button id="reset" type="button" class="settings-row danger-row"><span><strong>Zurücksetzen</strong><small>Löscht Programm und Fortschritt</small></span><span aria-hidden="true">›</span></button>
       </section>
       <p class="storage-note">Daten liegen nur auf diesem Gerät. Website-Daten löschen entfernt alles.</p>
-      <div class="settings-mascot">${kitten("sleeping")}</div>
+      <div class="settings-icon">${appIcon()}</div>
     </section>`;
   document.getElementById("new-program-file").addEventListener("change", event => loadProgramFile(event.target.files[0], true));
   document.getElementById("reset").addEventListener("click", confirmReset);
@@ -568,7 +559,6 @@ function confirmReset() {
     body: "<p>Programm und Fortschritt werden auf diesem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.</p>",
     action: "Zurücksetzen",
     danger: true,
-    pose: "sad",
     onConfirm: () => {
       localStorage.removeItem(STORAGE_KEY);
       state = null;

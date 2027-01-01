@@ -31,6 +31,7 @@ function renderApp() {
       elements.set(id, {
         hidden: false,
         innerHTML: "",
+        classList: { add() {}, remove() {} },
         listeners: new Map(),
         addEventListener(event, listener) {
           this.listeners.set(event, listener);
@@ -106,6 +107,20 @@ test("current-week Daily slots use weekday abbreviations", () => {
   for (const weekday of weekdays) {
     assert.match(app.innerHTML, new RegExp(`aria-label="${weekday}"`));
   }
+});
+
+test("app screens use the updated icon instead of inline kitten artwork", () => {
+  const { app, elements } = renderApp();
+  const assertUpdatedIcon = () => {
+    assert.match(app.innerHTML, /<img\b[^>]*src="icons\/icon\.svg"/);
+    assert.doesNotMatch(app.innerHTML, /<svg class="kitten-art/);
+  };
+
+  assertUpdatedIcon();
+  elements.get("nav-progress").listeners.get("click")();
+  assertUpdatedIcon();
+  elements.get("nav-settings").listeners.get("click")();
+  assertUpdatedIcon();
 });
 
 test("Dailies can be marked multiple times and toggled off without confirmation", () => {

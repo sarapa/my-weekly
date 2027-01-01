@@ -91,16 +91,7 @@ select { width: 100%; min-height: 48px; border: 1px solid var(--line); border-ra
 .week-title > span { display: block; color: var(--muted); font-size: 13px; }
 .mascot { display: grid; justify-items: center; gap: 8px; padding: 4px 0; }
 .mascot-bubble { width: 112px; height: 112px; display: grid; place-items: center; border-radius: 50%; background: var(--mint); }
-.kitten-art { width: 72px; height: 72px; overflow: visible; }
-.kitten-face { fill: #fff; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
-.kitten-line { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
-.kitten-body { stroke-width: 2; }
-.kitten-waving .kitten-body { transform: rotate(-8deg); transform-origin: 48px 82px; }
-.kitten-stretching { transform: rotate(7deg); }
-.kitten-peeking { transform: translateY(7px) scale(.9); }
-.kitten-trophy .kitten-body { stroke-width: 3; }
-.kitten-sleeping { transform: scale(.85); }
-.kitten-confused { transform: rotate(-8deg); }
+.app-icon { width: 72px; height: 72px; object-fit: contain; }
 .status-pill { max-width: 100%; padding: 8px 16px; border-radius: var(--r-pill); background: var(--card); color: var(--ink); text-align: center; font-size: 14px; font-weight: 500; }
 .card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .count { flex: 0 0 auto; font-size: 15px; font-weight: 600; }
@@ -141,7 +132,7 @@ select { width: 100%; min-height: 48px; border: 1px solid var(--line); border-ra
 .progress-ring { width: 160px; height: 160px; position: relative; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(var(--ink) 0 var(--progress), var(--ring-track) var(--progress) 100%); }
 .progress-ring::before { position: absolute; inset: 8px; border-radius: inherit; background: var(--mint); content: ""; }
 .progress-ring > span { z-index: 1; font: 600 30px/1.25 "Noto Serif", Georgia, serif; }
-.progress-ring .kitten-art { position: absolute; z-index: 2; top: -11px; right: -20px; width: 72px; height: 72px; }
+.progress-ring .app-icon { position: absolute; z-index: 2; top: -11px; right: -20px; width: 72px; height: 72px; }
 .progress-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .stat-tile { min-height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 16px; border-radius: var(--r-row); }
 .stat-tile span { font-weight: 600; }
@@ -167,15 +158,15 @@ select { width: 100%; min-height: 48px; border: 1px solid var(--line); border-ra
 .danger-row span:first-child { display: grid; gap: 2px; }
 .danger-row small { color: var(--muted); font-size: 13px; }
 .storage-note { margin: 0; color: var(--muted); text-align: center; font-size: 13px; }
-.settings-mascot { display: grid; justify-items: center; padding: 10px; }
-.settings-mascot .kitten-art { width: 64px; height: 64px; }
+.settings-icon { display: grid; justify-items: center; padding: 10px; }
+.settings-icon .app-icon { width: 64px; height: 64px; }
 .error-list { padding: 12px 16px; border-radius: var(--r-row); background: var(--danger-tint); color: var(--ink); font-size: 14px; font-weight: 500; }
 .error-list ul { margin: 0; padding-left: 18px; }
 .reassurance { margin: 0; color: var(--muted); font-size: 13px; }
 .dialog-scrim, .sheet-scrim { position: fixed; z-index: 5; inset: 0; display: grid; place-items: center; padding: 20px; background: var(--scrim); }
 .dialog { width: min(100%, 340px); display: grid; justify-items: center; gap: 14px; padding: 24px 20px; border-radius: var(--r-card); background: var(--card); text-align: center; box-shadow: 0 20px 60px -15px var(--scrim); }
-.dialog-kitten { width: 96px; height: 96px; display: grid; place-items: center; border-radius: 50%; background: var(--mint-tint); }
-.dialog-kitten .kitten-art { width: 66px; height: 66px; }
+.dialog-icon { width: 96px; height: 96px; display: grid; place-items: center; border-radius: 50%; background: var(--mint-tint); }
+.dialog-icon .app-icon { width: 66px; height: 66px; }
 .dialog h2, .bottom-sheet h2 { margin: 0; font: 600 20px/1.25 "Noto Serif", Georgia, serif; }
 .dialog-body { display: grid; gap: 10px; color: var(--muted); }
 .dialog-body p { margin: 0; }

@@ -1,0 +1,17 @@
+{
+  "formatVersion": 1,
+  "name": "BEISPIELPROGRAMM",
+  "sample": true,
+  "weeks": [
+    { "week": 1, "dailies": { "exercises": [{ "name": "Kniebeugen", "target": "15 Wiederholungen" }, { "name": "Armheben", "target": "12 Wiederholungen" }] }, "core": { "rounds": 3, "exercises": [{ "name": "Unterarmstütz", "target": "30 Sekunden" }, { "name": "Brücke", "target": "20 Sekunden" }] } },
+    { "week": 2, "dailies": { "exercises": [{ "name": "Ausfallschritte", "target": "10 pro Seite" }, { "name": "Rudern", "target": "12 Wiederholungen" }] }, "core": { "rounds": 3, "exercises": [{ "name": "Seitstütz", "target": "20 Sekunden pro Seite" }, { "name": "Hüftheben", "target": "15 Wiederholungen" }] } },
+    { "week": 3, "dailies": { "exercises": [{ "name": "Beinheben", "target": "10 pro Seite" }] }, "core": { "rounds": 4, "exercises": [{ "name": "Unterarmstütz", "target": "40 Sekunden" }, { "name": "Supermann", "target": "12 Wiederholungen" }] } },
+    { "week": 4, "dailies": { "exercises": [{ "name": "Sitz-Aufstehen", "target": "12 Wiederholungen" }, { "name": "Schulterkreisen", "target": "10 pro Seite" }] }, "core": { "rounds": 3, "exercises": [{ "name": "Vorderstütz", "target": "30 Sekunden" }, { "name": "Kniebeuge", "target": "15 Wiederholungen" }] } },
+    { "week": 5, "dailies": { "exercises": [{ "name": "Bandzug", "target": "12 Wiederholungen" }, { "name": "Wandliegestütz", "target": "10 Wiederholungen" }] }, "core": { "rounds": 4, "exercises": [{ "name": "Tellerstütz", "target": "25 Sekunden" }, { "name": "Rumpfkippen", "target": "10 Wiederholungen" }] } },
+    { "week": 6, "dailies": { "exercises": [{ "name": "Ausfallschritte", "target": "12 pro Seite" }] }, "core": { "rounds": 2, "exercises": [{ "name": "Seitstütz", "target": "30 Sekunden pro Seite" }, { "name": "Brücke", "target": "25 Sekunden" }] } },
+    { "week": 7, "dailies": { "exercises": [{ "name": "Kniebeugen", "target": "18 Wiederholungen" }, { "name": "Bandrudern", "target": "15 Wiederholungen" }] }, "core": { "rounds": 5, "exercises": [{ "name": "Unterarmstütz", "target": "45 Sekunden" }, { "name": "Supermann", "target": "15 Wiederholungen" }] } },
+    { "week": 8, "dailies": { "exercises": [{ "name": "Hüftheben", "target": "15 Wiederholungen" }, { "name": "Armheben", "target": "14 Wiederholungen" }] }, "core": { "rounds": 3, "exercises": [{ "name": "Vorderstütz", "target": "35 Sekunden" }, { "name": "Tellerstütz", "target": "30 Sekunden" }] } },
+    { "week": 9, "dailies": { "exercises": [{ "name": "Sitz-Aufstehen", "target": "15 Wiederholungen" }] }, "core": { "rounds": 4, "exercises": [{ "name": "Seitstütz", "target": "25 Sekunden pro Seite" }, { "name": "Rumpfkippen", "target": "12 Wiederholungen" }] } },
+    { "week": 10, "dailies": { "exercises": [{ "name": "Kniebeugen", "target": "20 Wiederholungen" }, { "name": "Bandzug", "target": "15 Wiederholungen" }] }, "core": { "rounds": 5, "exercises": [{ "name": "Unterarmstütz", "target": "50 Sekunden" }, { "name": "Brücke", "target": "30 Sekunden" }] } }
+  ]
+}

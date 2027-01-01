@@ -6,7 +6,7 @@ const vm = require("node:vm");
 
 const weekdays = ["Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 
-function renderApp() {
+function renderApp({ screen = "week", completedSessions = 0 } = {}) {
   const now = new Date();
   const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
   monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
@@ -23,8 +23,17 @@ function renderApp() {
       }))
     },
     startDate,
-    progress: {}
+    progress: Object.fromEntries(Array.from({ length: 10 }, (_, weekIndex) => [weekIndex + 1, {
+      dailies: Array(6).fill(null),
+      core: Array.from({ length: 2 }, () => ({ completedRounds: 0, loggedOn: null }))
+    }]))
   };
+  for (let session = 0; session < completedSessions; session++) {
+    const week = appState.progress[Math.floor(session / 8) + 1];
+    const slot = session % 8;
+    if (slot < 6) week.dailies[slot] = startDate;
+    else week.core[slot - 6].completedRounds = 1;
+  }
   const elements = new Map();
   const getElementById = id => {
     if (!elements.has(id)) {
@@ -75,7 +84,7 @@ function renderApp() {
     document,
     history: { pushState() {} },
     localStorage: { getItem: () => JSON.stringify(appState), setItem() {} },
-    location: { hash: "" },
+    location: { hash: `#${screen}` },
     navigator: {
       storage: { persist: async () => {} },
       serviceWorker: { register: async () => {} }
@@ -121,6 +130,29 @@ test("app screens use the updated icon instead of inline kitten artwork", () => 
   assertUpdatedIcon();
   elements.get("nav-settings").listeners.get("click")();
   assertUpdatedIcon();
+});
+
+test("progress ring exposes accessible progress and formula-based fill at key values", () => {
+  const cases = [
+    { completedSessions: 0, percent: 0, fill: "#e8f6ee", offset: "100" },
+    { completedSessions: 6, percent: 8, fill: "#d6efe2", offset: "92.5" },
+    { completedSessions: 80, percent: 100, fill: "#7ccba2", offset: "0" }
+  ];
+
+  for (const { completedSessions, percent, fill, offset } of cases) {
+    const { app } = renderApp({ screen: "progress", completedSessions });
+    const ring = app.innerHTML.match(/<div class="progress-ring"[^>]*>/)?.[0];
+
+    assert.ok(ring, "progress screen should render its ring");
+    assert.match(ring, /role="progressbar"/);
+    assert.match(ring, /aria-valuemin="0"/);
+    assert.match(ring, /aria-valuemax="100"/);
+    assert.match(ring, new RegExp(`aria-valuenow="${percent}"`));
+    assert.match(ring, /aria-label="Fortschritt"/);
+    assert.match(ring, new RegExp(`--ring-fill:${fill}`));
+    assert.match(app.innerHTML, new RegExp(`stroke-dashoffset="${offset}"`));
+    assert.match(app.innerHTML, new RegExp(`<span>${percent}%<\\/span>`));
+  }
 });
 
 test("Dailies can be marked multiple times and toggled off without confirmation", () => {

@@ -496,8 +496,20 @@ function getTotals() {
   return { dailies, cores, completed: dailies + cores, percent: state ? Math.round(((dailies + cores) / 80) * 100) : 0 };
 }
 
+function mixHexColors(start, end, amount) {
+  const startChannels = start.match(/[\da-f]{2}/gi).map(channel => parseInt(channel, 16));
+  const endChannels = end.match(/[\da-f]{2}/gi).map(channel => parseInt(channel, 16));
+  const mixedChannels = startChannels.map((channel, index) => Math.round(channel + (endChannels[index] - channel) * amount));
+  return `#${mixedChannels.map(channel => channel.toString(16).padStart(2, "0")).join("")}`;
+}
+
 function renderProgress() {
   const totals = getTotals();
+  const progressRatio = Math.min(Math.max(totals.completed / 80, 0), 1);
+  const fillT = Math.pow(progressRatio, 0.7);
+  const fillPercent = `${(fillT * 100).toFixed(1)}%`;
+  const ringFill = mixHexColors("#e8f6ee", "#7ccba2", fillT);
+  const progressOffset = 100 - progressRatio * 100;
   const actualWeek = getCurrentWeek();
   let weekList = "";
   for (let weekNumber = 1; weekNumber <= 10; weekNumber++) {
@@ -515,7 +527,10 @@ function renderProgress() {
   app.innerHTML = `
     <section class="panel">
       <h2 class="screen-title">Fortschritt</h2>
-      <div class="progress-ring-wrap"><div class="progress-ring" style="--progress:${totals.percent}%"><span>${totals.percent}%</span>${appIcon()}</div></div>
+      <div class="progress-ring-wrap"><div class="progress-ring" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${totals.percent}" aria-label="Fortschritt" style="--fill-pct:${fillPercent};--ring-fill:${ringFill}">
+        <svg class="progress-ring-svg" viewBox="0 0 160 160" aria-hidden="true"><circle class="progress-ring-track" cx="80" cy="80" r="73"></circle><circle class="progress-ring-progress" cx="80" cy="80" r="73" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="${progressOffset}" transform="rotate(-90 80 80)"></circle></svg>
+        <div class="progress-disc"><span>${totals.percent}%</span></div>${appIcon()}
+      </div></div>
       <div class="progress-stats">
         <div class="stat-tile daily-stat"><strong>Daily</strong><span>${totals.dailies} / 60</span></div>
         <div class="stat-tile core-stat"><strong>Core</strong><span>${totals.cores} / 20</span></div>

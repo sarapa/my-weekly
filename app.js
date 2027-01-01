@@ -11,7 +11,6 @@ let pendingProgram = null;
 
 const app = document.getElementById("app");
 const bottomNav = document.getElementById("bottom-nav");
-const sampleBanner = document.getElementById("sample-banner");
 
 function esc(value) {
   return String(value)
@@ -38,8 +37,8 @@ function appIcon() {
   return `<img class="app-icon" src="icons/icon.svg" alt="Sticky Dailies">`;
 }
 
-function mascot(status = "") {
-  return `<div class="mascot"><div class="mascot-bubble">${appIcon()}</div>${status ? `<div class="status-pill">${status}</div>` : ""}</div>`;
+function mascot() {
+  return `<div class="mascot"><div class="mascot-bubble">${appIcon()}</div></div>`;
 }
 
 function closeDialog() {
@@ -108,22 +107,11 @@ function mondayForDate(date) {
 }
 
 function mondayOptions() {
-  const now = new Date();
-  const todayMonday = isoFromParts(now.getFullYear(), now.getMonth() + 1, now.getDate());
-  const weekMonday = mondayForDate(now);
-  const first = addDaysIso(weekMonday, -63);
   const options = [];
-  let start = first;
-  for (let i = 0; i < 18; i++) {
+  let start = mondayForDate(new Date());
+  for (let i = 0; i < 5; i++) {
     options.push(start);
     start = addDaysIso(start, 7);
-  }
-  if (now.getDay() === 1) {
-    const firstMonday = addDaysIso(weekMonday, -63);
-    options.length = 0;
-    for (let i = 0; i < 18; i++) {
-      options.push(addDaysIso(firstMonday, i * 7));
-    }
   }
   return options;
 }
@@ -260,12 +248,7 @@ function setScreen(screen) {
   render();
 }
 
-function setSampleBanner() {
-  sampleBanner.hidden = !state || state.program.sample !== true;
-}
-
 function render() {
-  setSampleBanner();
   document.querySelectorAll(".bottom-nav button").forEach(button => button.classList.toggle("active", button.id === `nav-${currentScreen}`));
   bottomNav.hidden = !state || !!storageError;
   if (storageError) {
@@ -273,7 +256,7 @@ function render() {
     return;
   }
   if (!state) {
-    renderSetup(false);
+    renderSetup();
     return;
   }
   if (currentScreen === "week") renderWeek();
@@ -281,21 +264,21 @@ function render() {
   if (currentScreen === "settings") renderSettings();
 }
 
-function renderSetup(isNewProgramLoading = false) {
+function renderSetup() {
   bottomNav.hidden = true;
   app.innerHTML = `
     <section class="panel">
-      ${mascot(pendingProgram ? "Programm bereit" : "Lade dein Programm")}
+      ${mascot()}
       <h2 class="screen-title">Programm laden</h2>
       <label class="file-picker card">
         <span class="file-picker-title">Programmdatei</span>
         <input id="program-file" type="file" accept="application/json,.json">
-        ${pendingProgram ? `<span class="program-name">${esc(pendingProgram.name)}</span>` : '<span class="muted">JSON-Datei auswählen</span>'}
       </label>
       ${pendingProgram ? `
-        <label class="field card"><span>Start</span><select id="start-monday">${mondayOptions().map(iso => `<option value="${iso}" ${iso === defaultMonday() ? "selected" : ""}>${esc(formatMondayIso(iso))}</option>`).join("")}</select></label>
+        <label class="field card"><span>Start</span>
+          <select id="start-monday">${mondayOptions().map(iso => `<option value="${iso}" ${iso === defaultMonday() ? "selected" : ""}>${esc(formatMondayIso(iso))}</option>`).join("")}</select>
+        </label>
       ` : ""}
-      <a class="sample-download" href="sample-program.json" download="sample-program.json">Beispielprogramm herunterladen</a>
       ${pendingProgram ? '<button id="start-program" type="button" class="primary full">Start</button>' : '<button type="button" class="primary full" disabled>Start</button>'}
     </section>`;
 
@@ -307,7 +290,7 @@ function renderSetup(isNewProgramLoading = false) {
 function renderStorageError() {
   app.innerHTML = `
     <section class="panel">
-      ${mascot("Die Daten machen mir Sorgen")}
+      ${mascot()}
       <h2 class="screen-title">Gespeicherte Daten unlesbar</h2>
       <div class="error-list"><ul><li>${esc(storageError)}</li></ul></div>
       <p class="reassurance">Dein aktuelles Programm bleibt unverändert.</p>
@@ -327,12 +310,7 @@ async function loadProgramFile(file, replacing) {
     if (validationError) throw new Error(validationError);
 
     pendingProgram = program;
-    pendingProgram.replacing = replacing;
-    if (replacing) {
-      renderReplaceProgramChoice();
-    } else {
-      renderSetup(false);
-    }
+    renderSetup();
   } catch (error) {
     showDialog({
       title: "Datei nicht geladen",
@@ -340,39 +318,6 @@ async function loadProgramFile(file, replacing) {
       cancel: false
     });
   }
-}
-
-function renderReplaceProgramChoice() {
-  history.pushState({ ...history.state, screen: "settings", overlay: "replace" }, "", location.href);
-  app.innerHTML = `
-    <div class="sheet-scrim">
-      <section class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="replace-title">
-        <h2 id="replace-title">Programm ersetzen?</h2>
-        <div class="summary-well"><strong>${esc(pendingProgram.name)}</strong><span>Start: <select id="replace-monday">${mondayOptions().map(iso => `<option value="${iso}" ${iso === defaultMonday() ? "selected" : ""}>${esc(formatMondayIso(iso))}</option>`).join("")}</select></span></div>
-        <p class="warning-line">${icon("alert")} Dein aktuelles Programm und dein gesamter Fortschritt werden gelöscht.</p>
-        <button id="confirm-replace" type="button" class="primary full">Ersetzen</button>
-        <button id="cancel-replace" type="button" class="text-button full">Abbrechen</button>
-      </section>
-    </div>`;
-  bottomNav.hidden = true;
-  document.getElementById("confirm-replace").addEventListener("click", () => {
-    const monday = document.getElementById("replace-monday").value;
-    state = { schemaVersion: SCHEMA_VERSION, program: pendingProgram, startDate: monday, progress: {} };
-    delete pendingProgram.replacing;
-    saveState();
-    pendingProgram = null;
-    currentWeek = 1;
-    currentScreen = "week";
-    bottomNav.hidden = false;
-    render();
-  });
-  document.getElementById("cancel-replace").addEventListener("click", () => {
-    history.back();
-    pendingProgram = null;
-    bottomNav.hidden = false;
-    currentScreen = "settings";
-    render();
-  });
 }
 
 function startProgram() {
@@ -396,11 +341,8 @@ function renderWeek() {
   const progress = state.progress[currentWeek];
   const readOnly = !canLogWeek(currentWeek);
   const today = todayParts();
-  const actualWeek = getCurrentWeek();
-  const isCurrent = currentWeek === actualWeek;
   const beforeStart = isBeforeStart();
   const finished = dateSerial(today) >= dateSerial(state.startDate) + 70;
-  const dailiesDoneToday = isCurrent && progress.dailies.some(date => date === today);
   const weekTitle = formatWeekRange(state.startDate, currentWeek).split(" · ")[1];
   const dayNames = ["Mo", "Di", "Mi", "Do", "Fr", "Sa"];
   let dailyHtml = "";
@@ -412,7 +354,6 @@ function renderWeek() {
 
   let coreHtml = "";
   for (let index = 0; index < 2; index++) {
-    const exercise = week.core.exercises[index % week.core.exercises.length];
     const core = progress.core[index];
     const complete = core.completedRounds === week.core.rounds;
     coreHtml += `
@@ -426,15 +367,9 @@ function renderWeek() {
 
   const dailyCount = progress.dailies.filter(Boolean).length;
   const coreCount = progress.core.filter(core => core.completedRounds === week.core.rounds).length;
-  const daysUntilStart = Math.max(0, dateSerial(state.startDate) - dateSerial(today));
-  const mascotStatus = beforeStart
-    ? `Los geht's am ${esc(formatMondayIso(state.startDate))} · noch ${daysUntilStart} Tage`
-    : dailiesDoneToday
-      ? "Daily heute erledigt ✓"
-      : finished && currentWeek === 10 ? "Geschafft!" : "";
   app.innerHTML = `
     <section class="panel">
-      ${mascot(mascotStatus)}
+      ${mascot()}
       <div class="week-head">
         <button id="week-prev" class="round-button" type="button" aria-label="Vorherige Woche" ${currentWeek === 1 ? "disabled" : ""}>‹</button>
         <div class="week-title"><h2>Woche ${currentWeek}</h2><span>${esc(weekTitle)}</span></div>
@@ -445,9 +380,11 @@ function renderWeek() {
         <div class="exercise-list">${week.dailies.exercises.map(exercise => `<div class="exercise-row"><span>${esc(exercise.name)}</span><span class="target">${esc(exercise.target)}</span></div>`).join("")}</div>
         <div class="session-grid">${dailyHtml}</div>
       </section>
-      <section class="card core-card"><div class="card-heading"><h2>Core · ${week.core.rounds} Runden</h2><span class="count blue-count">${coreCount} / 2</span></div><div class="exercise-list">${week.core.exercises.map(exercise => `<div class="exercise-row"><span>${esc(exercise.name)}</span><span class="target">${esc(exercise.target)}</span></div>`).join("")}</div><div class="core-list">${coreHtml}</div></section>
-      <p class="weekly-total">Diese Woche: <strong>${dailyCount + coreCount} von 8</strong> erledigt</p>
-      ${finished && currentWeek === 10 ? '<button id="new-program" type="button" class="primary full">Neues Programm laden</button><p class="muted centered">Alle Wochen bleiben bearbeitbar.</p>' : ""}
+      <section class="card core-card">
+        <div class="card-heading"><h2>Core · ${week.core.rounds} Runden</h2><span class="count blue-count">${coreCount} / 2</span></div>
+        <div class="exercise-list">${week.core.exercises.map(exercise => `<div class="exercise-row"><span>${esc(exercise.name)}</span><span class="target">${esc(exercise.target)}</span></div>`).join("")}</div>
+        <div class="core-list">${coreHtml}</div>
+      </section>
     </section>`;
 
   document.getElementById("week-prev").addEventListener("click", () => { currentWeek--; render(); });
@@ -518,7 +455,7 @@ function renderProgress() {
     let cores = 0;
     if (item) {
       dailies = item.dailies.filter(Boolean).length;
-      cores = item.core.filter((core, index) => core.completedRounds === state.program.weeks[weekNumber - 1].core.rounds).length;
+      cores = item.core.filter((core) => core.completedRounds === state.program.weeks[weekNumber - 1].core.rounds).length;
     }
     const complete = dailies === 6 && cores === 2;
     const locked = isFutureWeek(weekNumber);
@@ -554,18 +491,11 @@ function renderSettings() {
       <h2 class="screen-title">Einstellungen</h2>
       <section class="card settings-list">
         <div class="settings-row"><span>Programm</span><strong>${esc(state.program.name)}</strong></div>
-        <label class="settings-row file-setting"><span>Programmdatei</span><input id="new-program-file" type="file" accept="application/json,.json" aria-label="Programmdatei auswählen"><span aria-hidden="true">›</span></label>
         <button id="reset" type="button" class="settings-row danger-row"><span><strong>Zurücksetzen</strong><small>Löscht Programm und Fortschritt</small></span><span aria-hidden="true">›</span></button>
       </section>
-      <p class="storage-note">Daten liegen nur auf diesem Gerät. Website-Daten löschen entfernt alles.</p>
       <div class="settings-icon">${appIcon()}</div>
     </section>`;
-  document.getElementById("new-program-file").addEventListener("change", event => loadProgramFile(event.target.files[0], true));
   document.getElementById("reset").addEventListener("click", confirmReset);
-}
-
-function resetData() {
-  confirmReset();
 }
 
 function confirmReset() {
@@ -611,8 +541,9 @@ window.addEventListener("popstate", event => {
     render();
     return;
   }
-  const screen = event.state?.screen || (location.hash.slice(1) === "progress" ? "progress" : location.hash.slice(1) === "settings" ? "settings" : "week");
-  currentScreen = screen;
+  currentScreen = event.state?.screen || (location.hash.slice(1) === "progress"
+      ? "progress" : location.hash.slice(1) === "settings" ? "settings"
+          : "week");
   render();
 });
 

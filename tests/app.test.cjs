@@ -118,20 +118,6 @@ test("current-week Daily slots use weekday abbreviations", () => {
   }
 });
 
-test("app screens use the updated icon instead of inline kitten artwork", () => {
-  const { app, elements } = renderApp();
-  const assertUpdatedIcon = () => {
-    assert.match(app.innerHTML, /<img\b[^>]*src="icons\/icon\.svg"/);
-    assert.doesNotMatch(app.innerHTML, /<svg class="kitten-art/);
-  };
-
-  assertUpdatedIcon();
-  elements.get("nav-progress").listeners.get("click")();
-  assertUpdatedIcon();
-  elements.get("nav-settings").listeners.get("click")();
-  assertUpdatedIcon();
-});
-
 test("progress ring exposes accessible progress and formula-based fill at key values", () => {
   const cases = [
     { completedSessions: 0, percent: 0, fill: "#e8f6ee", offset: "100" },

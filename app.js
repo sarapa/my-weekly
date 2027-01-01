@@ -1,6 +1,6 @@
 "use strict";
 
-const STORAGE_KEY = "sticky-dailies";
+const STORAGE_KEY = "my-weekly";
 const SCHEMA_VERSION = 1;
 
 let state = null;
@@ -34,7 +34,7 @@ function icon(name) {
 }
 
 function appIcon() {
-  return `<img class="app-icon" src="icons/icon.svg" alt="Sticky Dailies">`;
+  return `<img class="app-icon" src="icons/icon.svg" alt="My Weekly">`;
 }
 
 function mascot() {
@@ -200,7 +200,6 @@ function saveState() {
 
 function ensureWeekProgress(weekNumber) {
   if (!state.progress[weekNumber]) {
-    const week = state.program.weeks[weekNumber - 1];
     state.progress[weekNumber] = {
       dailies: Array(6).fill(null),
       core: [
@@ -282,7 +281,7 @@ function renderSetup() {
       ${pendingProgram ? '<button id="start-program" type="button" class="primary full">Start</button>' : '<button type="button" class="primary full" disabled>Start</button>'}
     </section>`;
 
-  document.getElementById("program-file").addEventListener("change", event => loadProgramFile(event.target.files[0], false));
+  document.getElementById("program-file").addEventListener("change", event => loadProgramFile(event.target.files[0]));
   const startButton = document.getElementById("start-program");
   if (startButton) startButton.addEventListener("click", startProgram);
 }
@@ -299,7 +298,7 @@ function renderStorageError() {
   document.getElementById("reset-storage").addEventListener("click", confirmReset);
 }
 
-async function loadProgramFile(file, replacing) {
+async function loadProgramFile(file) {
   if (!file) return;
   try {
     const text = await file.text();
@@ -340,9 +339,6 @@ function renderWeek() {
   const week = state.program.weeks[currentWeek - 1];
   const progress = state.progress[currentWeek];
   const readOnly = !canLogWeek(currentWeek);
-  const today = todayParts();
-  const beforeStart = isBeforeStart();
-  const finished = dateSerial(today) >= dateSerial(state.startDate) + 70;
   const weekTitle = formatWeekRange(state.startDate, currentWeek).split(" · ")[1];
   const dayNames = ["Mo", "Di", "Mi", "Do", "Fr", "Sa"];
   let dailyHtml = "";
@@ -427,7 +423,7 @@ function getTotals() {
       const item = state.progress[weekNumber];
       if (!item) continue;
       dailies += item.dailies.filter(Boolean).length;
-      cores += item.core.filter((core, index) => core.completedRounds === state.program.weeks[weekNumber - 1].core.rounds).length;
+      cores += item.core.filter((core) => core.completedRounds === state.program.weeks[weekNumber - 1].core.rounds).length;
     }
   }
   return { dailies, cores, completed: dailies + cores, percent: state ? Math.round(((dailies + cores) / 80) * 100) : 0 };

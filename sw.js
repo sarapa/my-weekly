@@ -1,4 +1,4 @@
-const CACHE_NAME = "sticky-dailies-v1";
+const CACHE_NAME = "my-weekly-v1";
 const APP_FILES = [
   "./",
   "./index.html",

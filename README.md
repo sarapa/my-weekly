@@ -1,19 +1,7 @@
-# Sticky Dailies
+# Daily Workouts
 
-Eine deutsche, mobile-first PWA für ein 10-Wochen-Programm mit sechs Daily-Sitzungen und zwei Core-Sitzungen pro Woche.
+Sticky Dailies helps you follow a 10-week training program. Import a program, choose its Monday start date, and see each session’s exercises and targets.
 
-## Lokal starten
+Track six Daily sessions and two Core sessions each week, review your progress, and update sessions from previous weeks. You can browse future weeks, but can’t log sessions for them. An example program is included to help you get started.
 
-```bash
-python3 -m http.server 4173
-```
-
-Danach `http://localhost:4173/` öffnen.
-
-## GitHub Pages
-
-Die App kann direkt als statische GitHub-Pages-Seite veröffentlicht werden. Alle Pfade sind relativ zum Repository-Namen aufgebaut. Die Datei `sample-program.json` enthält ausschließlich erfundene Beispieldaten.
-
-## Daten
-
-Der Fortschritt wird ausschließlich im lokalen `localStorage` des Geräts unter dem Schlüssel `sticky-dailies` gespeichert. Das Löschen der Seitendaten entfernt das Programm und den Fortschritt.
+The app interface is in German. Your program and progress stay on your device; resetting the app or clearing its saved data removes them.

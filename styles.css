@@ -89,7 +89,6 @@ select { width: 100%; min-height: 48px; border: 1px solid var(--line); border-ra
 .week-title { min-width: 0; text-align: center; }
 .week-title h2 { margin: 0; font: 600 26px/1.25 "Noto Serif", Georgia, serif; }
 .week-title > span { display: block; color: var(--muted); font-size: 13px; }
-.current-week-pill { min-height: 28px; margin-top: 6px; padding: 3px 12px; background: var(--mint-tint); color: var(--mint-deep); font-size: 12px; }
 .mascot { display: grid; justify-items: center; gap: 8px; padding: 4px 0; }
 .mascot-bubble { width: 112px; height: 112px; display: grid; place-items: center; border-radius: 50%; background: var(--mint); }
 .kitten-art { width: 72px; height: 72px; overflow: visible; }
@@ -103,8 +102,6 @@ select { width: 100%; min-height: 48px; border: 1px solid var(--line); border-ra
 .kitten-sleeping { transform: scale(.85); }
 .kitten-confused { transform: rotate(-8deg); }
 .status-pill { max-width: 100%; padding: 8px 16px; border-radius: var(--r-pill); background: var(--card); color: var(--ink); text-align: center; font-size: 14px; font-weight: 500; }
-.week-notice { display: flex; align-items: center; justify-content: center; gap: 8px; margin: -4px 0 0; color: var(--muted); text-align: center; font-size: 13px; }
-.week-notice svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .card-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
 .count { flex: 0 0 auto; font-size: 15px; font-weight: 600; }
 .mint-count { color: var(--mint-deep); }

@@ -407,13 +407,14 @@ function renderWeek() {
   const beforeStart = isBeforeStart();
   const future = isFutureWeek(currentWeek);
   const finished = dateSerial(today) >= dateSerial(state.startDate) + 70;
-  const weekStart = addDaysIso(state.startDate, (currentWeek - 1) * 7);
   const dailiesDoneToday = isCurrent && progress.dailies.some(date => date === today);
   const weekTitle = formatWeekRange(state.startDate, currentWeek).split(" · ")[1];
+  const dayNames = ["Mo", "Di", "Mi", "Do", "Fr", "Sa"];
   let dailyHtml = "";
   progress.dailies.forEach((date, index) => {
     const done = date !== null;
-    dailyHtml += `<div class="daily-toggle-wrap"><button type="button" class="daily-toggle ${done ? "done" : ""} ${readOnly ? "locked" : ""}" data-daily="${index}" aria-label="${readOnly ? "Gesperrt" : done ? `Tag ${index + 1} erledigt` : `Tag ${index + 1}`}" ${readOnly ? "disabled" : ""}>${readOnly ? icon("lock") : done ? icon("check") : ""}</button><span>${readOnly ? "Gesperrt" : done ? `Tag ${index + 1} · Erledigt` : `Tag ${index + 1}`}</span></div>`;
+    const dailyLabel = readOnly ? `${dayNames[index]} · Gesperrt` : done ? `${dayNames[index]} · Erledigt` : dayNames[index];
+    dailyHtml += `<div class="daily-toggle-wrap"><button type="button" class="daily-toggle ${done ? "done" : ""} ${readOnly ? "locked" : ""}" data-daily="${index}" aria-label="${dailyLabel}" ${readOnly ? "disabled" : ""}>${readOnly ? icon("lock") : done ? icon("check") : ""}</button><span>${dayNames[index]}</span></div>`;
   });
 
   let coreHtml = "";
@@ -435,11 +436,9 @@ function renderWeek() {
   const daysUntilStart = Math.max(0, dateSerial(state.startDate) - dateSerial(today));
   const mascotStatus = beforeStart
     ? `Los geht's am ${esc(formatMondayIso(state.startDate))} · noch ${daysUntilStart} Tage`
-    : future
-      ? `Vorschau · ab ${esc(formatMondayIso(weekStart))}`
-      : dailiesDoneToday
-        ? "Daily heute erledigt ✓"
-        : finished && currentWeek === 10 ? "Geschafft!" : "";
+    : dailiesDoneToday
+      ? "Daily heute erledigt ✓"
+      : finished && currentWeek === 10 ? "Geschafft!" : "";
   const pose = beforeStart ? "stretching" : future ? "peeking" : finished && currentWeek === 10 ? "trophy" : "sitting";
 
   app.innerHTML = `
@@ -447,10 +446,9 @@ function renderWeek() {
       ${mascot(mascotStatus, pose)}
       <div class="week-head">
         <button id="week-prev" class="round-button" type="button" aria-label="Vorherige Woche" ${currentWeek === 1 ? "disabled" : ""}>‹</button>
-        <div class="week-title"><h2>Woche ${currentWeek}</h2><span>${esc(weekTitle)}</span>${!isCurrent ? '<button id="current-week" class="current-week-pill" type="button">Aktuelle Woche</button>' : ""}</div>
+        <div class="week-title"><h2>Woche ${currentWeek}</h2><span>${esc(weekTitle)}</span></div>
         <button id="week-next" class="round-button" type="button" aria-label="Nächste Woche" ${currentWeek === 10 ? "disabled" : ""}>›</button>
       </div>
-      ${future && !beforeStart ? `<p class="week-notice">${icon("lock")} Nur ansehen – diese Woche hat noch nicht begonnen.</p>` : ""}
       <section class="card">
         <div class="card-heading"><h2>Daily</h2><span class="count mint-count">${dailyCount} / 6</span></div>
         <div class="exercise-list">${week.dailies.exercises.map(exercise => `<div class="exercise-row"><span>${esc(exercise.name)}</span><span class="target">${esc(exercise.target)}</span></div>`).join("")}</div>
@@ -463,7 +461,6 @@ function renderWeek() {
 
   document.getElementById("week-prev").addEventListener("click", () => { currentWeek--; render(); });
   document.getElementById("week-next").addEventListener("click", () => { currentWeek++; render(); });
-  document.getElementById("current-week")?.addEventListener("click", () => { currentWeek = getCurrentWeek(); render(); });
   document.getElementById("new-program")?.addEventListener("click", () => { currentScreen = "settings"; render(); });
   document.querySelectorAll("[data-daily]").forEach(button => button.addEventListener("click", () => toggleDaily(Number(button.dataset.daily))));
   document.querySelectorAll("[data-core-plus]").forEach(button => button.addEventListener("click", () => changeCore(Number(button.dataset.corePlus), 1)));
@@ -476,27 +473,8 @@ function toggleDaily(index) {
   if (progress.dailies[index]) {
     progress.dailies[index] = null;
   } else {
-    const today = todayParts();
-    const isCurrent = currentWeek === getCurrentWeek() && dateSerial(today) >= dateSerial(state.startDate);
-    const alreadyToday = progress.dailies.some(date => date === today);
-    if (isCurrent && alreadyToday) {
-      showDialog({
-        title: "Noch ein Daily heute?",
-        body: "<p>Du hast heute schon ein Daily eingetragen. Trotzdem ein weiteres als erledigt markieren?</p>",
-        action: "Erledigt",
-        pose: "tilted",
-        onConfirm: () => completeDaily(index)
-      });
-      return;
-    }
-    progress.dailies[index] = today;
+    progress.dailies[index] = todayParts();
   }
-  saveState();
-  render();
-}
-
-function completeDaily(index) {
-  state.progress[currentWeek].dailies[index] = todayParts();
   saveState();
   render();
 }

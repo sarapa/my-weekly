@@ -18,6 +18,7 @@
   --ring-fill-start: #e8f6ee;
   --ring-fill-end: #7ccba2;
   --blue-button-text: #ffffff;
+  --on-mint: #1f2e27;
   --mint-tint: rgba(124, 203, 162, .15);
   --blue-tint: rgba(158, 193, 231, .2);
   --r-card: 28px;
@@ -39,6 +40,11 @@
     --danger-tint: rgba(232, 138, 132, .12);
     --scrim: rgba(0, 0, 0, .55);
     --blue-button-text: #14201b;
+    --on-mint: #14201b;
+    --ring-progress: #7ccba2;
+    --ring-track: #2c3c35;
+    --ring-fill-start: #22352c;
+    --ring-fill-end: #2f6b4d;
     --mint-tint: rgba(124, 203, 162, .15);
     --blue-tint: rgba(158, 193, 231, .14);
   }
@@ -64,14 +70,14 @@ button {
 }
 button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid var(--blue-deep); outline-offset: 3px; }
 button:disabled { cursor: not-allowed; opacity: .4; }
-button svg, .warning-line svg, .week-row-count svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+button svg, .warning-line svg, .week-row-count svg, .core-complete-count svg, .locked-caption svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
 .banner { min-height: 30px; padding: 6px 16px; text-align: center; background: rgba(158, 193, 231, .3); color: var(--blue-deep); font-size: 12px; font-weight: 500; }
 main { width: min(100%, 462px); margin: 0 auto; padding: 12px 16px 108px; }
 .panel { display: grid; gap: 16px; }
 .card { background: var(--card); border: 0; border-radius: var(--r-card); padding: 20px; }
 .card h2, .card h3 { margin: 0; font: 600 20px/1.25 "Noto Serif", Georgia, serif; }
 .screen-title { margin: 0; text-align: center; font: 600 26px/1.25 "Noto Serif", Georgia, serif; }
-.primary { min-height: 56px; padding: 0 22px; background: var(--mint); color: var(--ink); font-weight: 600; }
+.primary { min-height: 56px; padding: 0 22px; background: var(--mint); color: var(--on-mint); font-weight: 600; }
 .danger { min-height: 48px; padding: 0 22px; background: var(--danger); color: var(--danger-text); font-weight: 600; }
 .full { width: 100%; }
 .text-button { min-height: 48px; padding: 0 16px; background: transparent; color: var(--muted); }
@@ -104,7 +110,7 @@ select { width: 100%; min-height: 48px; border: 1px solid var(--line); border-ra
 .session-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
 .daily-toggle-wrap { display: grid; justify-items: center; gap: 6px; min-width: 0; color: var(--muted); font-size: 11px; text-align: center; }
 .daily-toggle { width: 48px; height: 48px; min-height: 48px; display: grid; place-items: center; padding: 0; border: 2px solid var(--line); border-radius: 50%; background: transparent; }
-.daily-toggle.done { border-color: var(--mint); background: var(--mint); color: var(--ink); }
+.daily-toggle.done { border-color: var(--mint); background: var(--mint); color: var(--on-mint); }
 .daily-toggle.locked { border-color: var(--line); background: color-mix(in srgb, var(--line) 50%, transparent); }
 .daily-toggle svg { width: 22px; height: 22px; stroke-width: 2.4; }
 .core-card { display: grid; gap: 10px; }
@@ -183,6 +189,7 @@ select { width: 100%; min-height: 48px; border: 1px solid var(--line); border-ra
 .warning-line { display: flex; align-items: flex-start; gap: 8px; margin: 0; padding: 12px; border-radius: var(--r-row); background: var(--danger-tint); color: var(--danger); font-size: 14px; }
 .warning-line svg { width: 18px; height: 18px; }
 .bottom-nav { position: fixed; z-index: 3; right: 0; bottom: 0; left: 0; height: calc(72px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 6px max(8px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px, env(safe-area-inset-left)); border-top: 1px solid var(--line); background: var(--card); }
+.bottom-nav[hidden] { display: none; }
 .bottom-nav button { min-height: 60px; display: grid; align-content: center; justify-items: center; gap: 2px; padding: 2px; background: transparent; color: var(--muted); font-size: 12px; }
 .bottom-nav button svg { width: 20px; height: 20px; }
 .bottom-nav button.active { color: var(--ink); font-weight: 600; }

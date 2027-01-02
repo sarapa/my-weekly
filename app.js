@@ -25,12 +25,11 @@ function icon(name) {
   const paths = {
     week: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
     progress: '<path d="M4 19V5m0 14h17M8 15l3-4 3 2 5-6"/>',
-    settings: '<path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.8Z"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M10.5 2.6h3l.3 2.6 1.7.7 2.1-1.6 2.1 2.1-1.6 2.1.7 1.7 2.6.3v3l-2.6.3-.7 1.7 1.6 2.1-2.1 2.1-2.1-1.6-1.7.7-.3 2.6h-3l-.3-2.6-1.7-.7-2.1 1.6-2.1-2.1 1.6-2.1-.7-1.7-2.6-.3v-3l2.6-.3.7-1.7-1.6-2.1 2.1-2.1 2.1 1.6 1.7-.7Z"/>',
     check: '<path d="m5 12 4 4L19 6"/>',
-    lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/>',
-    alert: '<path d="M12 3 2.8 19h18.4L12 3Z"/><path d="M12 9v4m0 3h.01"/>'
+    lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/>'
   };
-  return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${paths[name] || ""}</svg>`;
+  return `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${paths[name]}</svg>`;
 }
 
 function appIcon() {
@@ -48,9 +47,10 @@ function closeDialog() {
   if (history.state?.overlay === "dialog") history.back();
 }
 
-function showDialog({ title, body, action = "OK", danger = false, cancel = true, onConfirm }) {
+// A dialog with onConfirm is a destructive confirmation; without it, a plain notice.
+function showDialog({ title, body, action = "OK", onConfirm }) {
   document.getElementById("app-dialog")?.remove();
-  history.pushState({ ...history.state, screen: currentScreen, overlay: "dialog" }, "", location.href);
+  history.pushState({ overlay: "dialog" }, "");
   const dialog = document.createElement("div");
   dialog.id = "app-dialog";
   dialog.className = "dialog-scrim";
@@ -58,7 +58,7 @@ function showDialog({ title, body, action = "OK", danger = false, cancel = true,
     <div class="dialog-icon">${appIcon()}</div>
     <h2 id="dialog-title">${title}</h2>
     <div class="dialog-body">${body}</div>
-    <div class="dialog-actions">${cancel ? '<button type="button" class="text-button" data-dialog-cancel>Abbrechen</button>' : ""}<button type="button" class="${danger ? "danger" : "primary"}" data-dialog-confirm>${action}</button></div>
+    <div class="dialog-actions">${onConfirm ? '<button type="button" class="text-button" data-dialog-cancel>Abbrechen</button>' : ""}<button type="button" class="${onConfirm ? "danger" : "primary"}" data-dialog-confirm>${action}</button></div>
   </section>`;
   dialog.addEventListener("click", event => {
     if (event.target === dialog || event.target.closest("[data-dialog-cancel]")) closeDialog();
@@ -79,67 +79,32 @@ function parseLocalDate(iso) {
   return date;
 }
 
-function isoFromParts(year, month, day) {
-  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+function toIso(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
-function todayParts(date = new Date()) {
-  return isoFromParts(date.getFullYear(), date.getMonth() + 1, date.getDate());
+function addDays(date, days) {
+  const copy = new Date(date);
+  copy.setDate(copy.getDate() + days);
+  return copy;
 }
 
-function dateSerial(iso) {
-  const date = parseLocalDate(iso);
-  if (!date) return NaN;
-  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000;
-}
-
-function addDaysIso(iso, days) {
-  const date = parseLocalDate(iso);
-  date.setDate(date.getDate() + days);
-  return isoFromParts(date.getFullYear(), date.getMonth() + 1, date.getDate());
-}
-
-function mondayForDate(date) {
-  const copy = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
-  const offset = (copy.getDay() + 6) % 7;
-  copy.setDate(copy.getDate() - offset);
-  return isoFromParts(copy.getFullYear(), copy.getMonth() + 1, copy.getDate());
-}
-
+// The current week's Monday and the four following ones.
 function mondayOptions() {
-  const options = [];
-  let start = mondayForDate(new Date());
-  for (let i = 0; i < 5; i++) {
-    options.push(start);
-    start = addDaysIso(start, 7);
-  }
-  return options;
+  const today = new Date();
+  const monday = addDays(today, -((today.getDay() + 6) % 7));
+  return Array.from({ length: 5 }, (_, i) => addDays(monday, i * 7));
 }
 
-function defaultMonday() {
-  const now = new Date();
-  if (now.getDay() === 1) return todayParts(now);
-  return mondayForDate(now);
+function formatDate(date, options) {
+  return new Intl.DateTimeFormat("de-DE", options).format(date);
 }
 
-function formatMondayIso(iso) {
-  const date = parseLocalDate(iso);
-  return new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "short", year: "numeric" }).format(date);
-}
-
-function formatWeekRange(startIso, weekNumber) {
-  const start = parseLocalDate(startIso);
-  const serial = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate()) / 86400000;
-  const weekStart = new Date((serial + (weekNumber - 1) * 7) * 86400000);
-  const weekEnd = new Date(weekStart.getTime() + 6 * 86400000);
-  const startDay = weekStart.getUTCDate();
-  const endDay = weekEnd.getUTCDate();
-  const startMonth = new Intl.DateTimeFormat("de-DE", { month: "short" }).format(new Date(Date.UTC(weekStart.getUTCFullYear(), weekStart.getUTCMonth(), weekStart.getUTCDate(), 12)));
-  const endMonth = new Intl.DateTimeFormat("de-DE", { month: "short" }).format(new Date(Date.UTC(weekEnd.getUTCFullYear(), weekEnd.getUTCMonth(), weekEnd.getUTCDate(), 12)));
-  if (weekStart.getUTCMonth() === weekEnd.getUTCMonth()) {
-    return `Woche ${weekNumber} · ${startDay}.–${endDay}. ${endMonth}`;
-  }
-  return `Woche ${weekNumber} · ${startDay}. ${startMonth}–${endDay}. ${endMonth}`;
+function formatWeekRange(weekNumber) {
+  const start = addDays(parseLocalDate(state.startDate), (weekNumber - 1) * 7);
+  const end = addDays(start, 6);
+  const startMonth = start.getMonth() === end.getMonth() ? "" : ` ${formatDate(start, { month: "short" })}`;
+  return `${start.getDate()}.${startMonth}–${end.getDate()}. ${formatDate(end, { month: "short" })}`;
 }
 
 function validateProgram(program) {
@@ -168,30 +133,39 @@ function validateProgram(program) {
   return null;
 }
 
+// Returns undefined for invalid JSON.
+function parseJson(text) {
+  try {
+    return JSON.parse(text);
+  } catch (_) {
+    return undefined;
+  }
+}
+
+function validateStoredState(data) {
+  if (!data || data.schemaVersion !== SCHEMA_VERSION) {
+    return "Ungültige gespeicherte Datenstruktur.";
+  }
+  if (typeof data.startDate !== "string" || !parseLocalDate(data.startDate)) {
+    return "Das gespeicherte Startdatum ist ungültig.";
+  }
+  if (parseLocalDate(data.startDate).getDay() !== 1) {
+    return "Das gespeicherte Startdatum ist kein Montag.";
+  }
+  const programError = validateProgram(data.program);
+  if (programError) return `Das gespeicherte Programm ist ungültig: ${programError}`;
+  if (!data.progress || typeof data.progress !== "object") {
+    return "Die gespeicherten Fortschrittsdaten sind ungültig.";
+  }
+  return null;
+}
+
 function readStoredState() {
   const raw = localStorage.getItem(STORAGE_KEY);
   if (raw === null) return null;
-  try {
-    const parsed = JSON.parse(raw);
-    if (!parsed || parsed.schemaVersion !== SCHEMA_VERSION || typeof parsed.program !== "object" || parsed.program === null) {
-      throw new Error("Ungültige gespeicherte Datenstruktur.");
-    }
-    if (typeof parsed.startDate !== "string" || !parseLocalDate(parsed.startDate)) {
-      throw new Error("Das gespeicherte Startdatum ist ungültig.");
-    }
-    if (parseLocalDate(parsed.startDate).getDay() !== 1) {
-      throw new Error("Das gespeicherte Startdatum ist kein Montag.");
-    }
-    const storedProgramError = validateProgram(parsed.program);
-    if (storedProgramError) throw new Error(`Das gespeicherte Programm ist ungültig: ${storedProgramError}`);
-    if (!parsed.progress || typeof parsed.progress !== "object") {
-      throw new Error("Die gespeicherten Fortschrittsdaten sind ungültig.");
-    }
-    return parsed;
-  } catch (error) {
-    storageError = error instanceof Error ? error.message : "Die gespeicherten Daten sind nicht lesbar.";
-    return null;
-  }
+  const data = parseJson(raw);
+  storageError = data === undefined ? "Die gespeicherten Daten sind nicht lesbar." : validateStoredState(data);
+  return storageError ? null : data;
 }
 
 function saveState() {
@@ -210,41 +184,31 @@ function ensureWeekProgress(weekNumber) {
   }
 }
 
-function getCurrentWeek() {
-  if (!state) return 1;
-  const today = todayParts();
-  const difference = dateSerial(today) - dateSerial(state.startDate);
-  if (difference < 0) return 1;
-  const elapsed = Math.floor(difference / 7) + 1;
-  return Math.min(10, elapsed);
+function daysSinceStart() {
+  // Rounding absorbs the 23- and 25-hour days around DST changes.
+  return Math.round((new Date().setHours(12, 0, 0, 0) - parseLocalDate(state.startDate)) / 86400000);
 }
 
-function isBeforeStart() {
-  if (!state) return false;
-  return dateSerial(todayParts()) < dateSerial(state.startDate);
+function getCurrentWeek() {
+  return Math.min(10, Math.max(1, Math.floor(daysSinceStart() / 7) + 1));
 }
 
 function isFutureWeek(weekNumber) {
-  if (!state) return false;
-  const todaySerial = dateSerial(todayParts());
-  const startSerial = dateSerial(state.startDate);
-  const weekStartSerial = startSerial + (weekNumber - 1) * 7;
-  return todaySerial < weekStartSerial;
+  return daysSinceStart() < (weekNumber - 1) * 7;
 }
 
-function canLogWeek(weekNumber) {
-  if (!state) return false;
-  if (isBeforeStart()) return false;
-  if (getCurrentWeek() === 10 && dateSerial(todayParts()) >= dateSerial(state.startDate) + 63) return true;
-  return !isFutureWeek(weekNumber) && weekNumber <= getCurrentWeek();
+function countWeek(weekNumber) {
+  const progress = state.progress[weekNumber];
+  const { rounds } = state.program.weeks[weekNumber - 1].core;
+  return {
+    dailies: progress ? progress.dailies.filter(Boolean).length : 0,
+    cores: progress ? progress.core.filter(core => core.completedRounds === rounds).length : 0
+  };
 }
 
-function setScreen(screen) {
-  currentScreen = screen;
-  document.querySelectorAll(".bottom-nav button").forEach(button => button.classList.remove("active"));
-  const active = document.getElementById(`nav-${screen}`);
-  if (active) active.classList.add("active");
-  render();
+function screenFromHash() {
+  const screen = location.hash.slice(1);
+  return ["week", "progress", "settings"].includes(screen) ? screen : "week";
 }
 
 function render() {
@@ -264,7 +228,6 @@ function render() {
 }
 
 function renderSetup() {
-  bottomNav.hidden = true;
   app.innerHTML = `
     <section class="panel">
       ${mascot()}
@@ -275,15 +238,14 @@ function renderSetup() {
       </label>
       ${pendingProgram ? `
         <label class="field card"><span>Start</span>
-          <select id="start-monday">${mondayOptions().map(iso => `<option value="${iso}" ${iso === defaultMonday() ? "selected" : ""}>${esc(formatMondayIso(iso))}</option>`).join("")}</select>
+          <select id="start-monday">${mondayOptions().map(monday => `<option value="${toIso(monday)}">${formatDate(monday, { day: "numeric", month: "short", year: "numeric" })}</option>`).join("")}</select>
         </label>
       ` : ""}
-      ${pendingProgram ? '<button id="start-program" type="button" class="primary full">Start</button>' : '<button type="button" class="primary full" disabled>Start</button>'}
+      <button id="start-program" type="button" class="primary full" ${pendingProgram ? "" : "disabled"}>Start</button>
     </section>`;
 
   document.getElementById("program-file").addEventListener("change", event => loadProgramFile(event.target.files[0]));
-  const startButton = document.getElementById("start-program");
-  if (startButton) startButton.addEventListener("click", startProgram);
+  document.getElementById("start-program").addEventListener("click", startProgram);
 }
 
 function renderStorageError() {
@@ -298,48 +260,47 @@ function renderStorageError() {
   document.getElementById("reset-storage").addEventListener("click", confirmReset);
 }
 
+function showFileError(message) {
+  showDialog({
+    title: "Datei nicht geladen",
+    body: `<p>Diese Datei ist kein gültiges Programm:</p><div class="error-list"><ul><li>${esc(message)}</li></ul></div><p class="reassurance">Dein aktuelles Programm bleibt unverändert.</p>`
+  });
+}
+
 async function loadProgramFile(file) {
   if (!file) return;
+  let text;
   try {
-    const text = await file.text();
-    let program;
-    try { program = JSON.parse(text); }
-    catch (error) { throw new Error("Die Datei enthält kein gültiges JSON."); }
-    const validationError = validateProgram(program);
-    if (validationError) throw new Error(validationError);
-
-    pendingProgram = program;
-    renderSetup();
-  } catch (error) {
-    showDialog({
-      title: "Datei nicht geladen",
-      body: `<p>Diese Datei ist kein gültiges Programm:</p><div class="error-list"><ul><li>${esc(error.message)}</li></ul></div><p class="reassurance">Dein aktuelles Programm bleibt unverändert.</p>`,
-      cancel: false
-    });
+    text = await file.text();
+  } catch (_) {
+    showFileError("Die Datei konnte nicht gelesen werden.");
+    return;
   }
+  const program = parseJson(text);
+  const error = program === undefined ? "Die Datei enthält kein gültiges JSON." : validateProgram(program);
+  if (error) {
+    showFileError(error);
+    return;
+  }
+  pendingProgram = program;
+  renderSetup();
 }
 
 function startProgram() {
-  if (!pendingProgram) return;
-  const monday = document.getElementById("start-monday").value;
-  state = { schemaVersion: SCHEMA_VERSION, program: pendingProgram, startDate: monday, progress: {} };
-  delete pendingProgram.replacing;
+  const startDate = document.getElementById("start-monday").value;
+  state = { schemaVersion: SCHEMA_VERSION, program: pendingProgram, startDate, progress: {} };
   saveState();
   pendingProgram = null;
   currentWeek = getCurrentWeek();
   currentScreen = "week";
-  bottomNav.hidden = false;
   render();
 }
 
 function renderWeek() {
-  if (currentWeek < 1) currentWeek = 1;
-  if (currentWeek > 10) currentWeek = 10;
   ensureWeekProgress(currentWeek);
   const week = state.program.weeks[currentWeek - 1];
   const progress = state.progress[currentWeek];
-  const readOnly = !canLogWeek(currentWeek);
-  const weekTitle = formatWeekRange(state.startDate, currentWeek).split(" · ")[1];
+  const readOnly = isFutureWeek(currentWeek);
   const dayNames = ["Mo", "Di", "Mi", "Do", "Fr", "Sa"];
   let dailyHtml = "";
   progress.dailies.forEach((date, index) => {
@@ -361,23 +322,22 @@ function renderWeek() {
       </div>`;
   }
 
-  const dailyCount = progress.dailies.filter(Boolean).length;
-  const coreCount = progress.core.filter(core => core.completedRounds === week.core.rounds).length;
+  const counts = countWeek(currentWeek);
   app.innerHTML = `
     <section class="panel">
       ${mascot()}
       <div class="week-head">
         <button id="week-prev" class="round-button" type="button" aria-label="Vorherige Woche" ${currentWeek === 1 ? "disabled" : ""}>‹</button>
-        <div class="week-title"><h2>Woche ${currentWeek}</h2><span>${esc(weekTitle)}</span></div>
+        <div class="week-title"><h2>Woche ${currentWeek}</h2><span>${formatWeekRange(currentWeek)}</span></div>
         <button id="week-next" class="round-button" type="button" aria-label="Nächste Woche" ${currentWeek === 10 ? "disabled" : ""}>›</button>
       </div>
       <section class="card">
-        <div class="card-heading"><h2>Daily</h2><span class="count mint-count">${dailyCount} / 6</span></div>
+        <div class="card-heading"><h2>Daily</h2><span class="count mint-count">${counts.dailies} / 6</span></div>
         <div class="exercise-list">${week.dailies.exercises.map(exercise => `<div class="exercise-row"><span>${esc(exercise.name)}</span><span class="target">${esc(exercise.target)}</span></div>`).join("")}</div>
         <div class="session-grid">${dailyHtml}</div>
       </section>
       <section class="card core-card">
-        <div class="card-heading"><h2>Core · ${week.core.rounds} Runden</h2><span class="count blue-count">${coreCount} / 2</span></div>
+        <div class="card-heading"><h2>Core · ${week.core.rounds} Runden</h2><span class="count blue-count">${counts.cores} / 2</span></div>
         <div class="exercise-list">${week.core.exercises.map(exercise => `<div class="exercise-row"><span>${esc(exercise.name)}</span><span class="target">${esc(exercise.target)}</span></div>`).join("")}</div>
         <div class="core-list">${coreHtml}</div>
       </section>
@@ -385,90 +345,56 @@ function renderWeek() {
 
   document.getElementById("week-prev").addEventListener("click", () => { currentWeek--; render(); });
   document.getElementById("week-next").addEventListener("click", () => { currentWeek++; render(); });
-  document.getElementById("new-program")?.addEventListener("click", () => { currentScreen = "settings"; render(); });
   document.querySelectorAll("[data-daily]").forEach(button => button.addEventListener("click", () => toggleDaily(Number(button.dataset.daily))));
   document.querySelectorAll("[data-core-plus]").forEach(button => button.addEventListener("click", () => changeCore(Number(button.dataset.corePlus), 1)));
   document.querySelectorAll("[data-core-minus]").forEach(button => button.addEventListener("click", () => changeCore(Number(button.dataset.coreMinus), -1)));
 }
 
 function toggleDaily(index) {
-  if (!canLogWeek(currentWeek)) return;
-  const progress = state.progress[currentWeek];
-  if (progress.dailies[index]) {
-    progress.dailies[index] = null;
-  } else {
-    progress.dailies[index] = todayParts();
-  }
+  const { dailies } = state.progress[currentWeek];
+  dailies[index] = dailies[index] ? null : toIso(new Date());
   saveState();
   render();
 }
 
 function changeCore(index, amount) {
-  if (!canLogWeek(currentWeek)) return;
-  const week = state.program.weeks[currentWeek - 1];
+  const { rounds } = state.program.weeks[currentWeek - 1].core;
   const core = state.progress[currentWeek].core[index];
-  const next = core.completedRounds + amount;
-  if (next < 0 || next > week.core.rounds) return;
-  core.completedRounds = next;
-  core.loggedOn = next === week.core.rounds ? todayParts() : null;
+  core.completedRounds += amount;
+  core.loggedOn = core.completedRounds === rounds ? toIso(new Date()) : null;
   saveState();
   render();
 }
 
-function getTotals() {
-  let dailies = 0;
-  let cores = 0;
-  if (state) {
-    for (let weekNumber = 1; weekNumber <= 10; weekNumber++) {
-      const item = state.progress[weekNumber];
-      if (!item) continue;
-      dailies += item.dailies.filter(Boolean).length;
-      cores += item.core.filter((core) => core.completedRounds === state.program.weeks[weekNumber - 1].core.rounds).length;
-    }
-  }
-  return { dailies, cores, completed: dailies + cores, percent: state ? Math.round(((dailies + cores) / 80) * 100) : 0 };
-}
-
-function mixHexColors(start, end, amount) {
-  const startChannels = start.match(/[\da-f]{2}/gi).map(channel => parseInt(channel, 16));
-  const endChannels = end.match(/[\da-f]{2}/gi).map(channel => parseInt(channel, 16));
-  const mixedChannels = startChannels.map((channel, index) => Math.round(channel + (endChannels[index] - channel) * amount));
-  return `#${mixedChannels.map(channel => channel.toString(16).padStart(2, "0")).join("")}`;
-}
-
 function renderProgress() {
-  const totals = getTotals();
-  const progressRatio = Math.min(Math.max(totals.completed / 80, 0), 1);
-  const fillT = Math.pow(progressRatio, 0.7);
-  const fillPercent = `${(fillT * 100).toFixed(1)}%`;
-  const ringFill = mixHexColors("#e8f6ee", "#7ccba2", fillT);
-  const progressOffset = 100 - progressRatio * 100;
   const actualWeek = getCurrentWeek();
+  let dailyTotal = 0;
+  let coreTotal = 0;
   let weekList = "";
   for (let weekNumber = 1; weekNumber <= 10; weekNumber++) {
-    const item = state.progress[weekNumber];
-    let dailies = 0;
-    let cores = 0;
-    if (item) {
-      dailies = item.dailies.filter(Boolean).length;
-      cores = item.core.filter((core) => core.completedRounds === state.program.weeks[weekNumber - 1].core.rounds).length;
-    }
+    const { dailies, cores } = countWeek(weekNumber);
+    dailyTotal += dailies;
+    coreTotal += cores;
     const complete = dailies === 6 && cores === 2;
     const locked = isFutureWeek(weekNumber);
-    weekList += `<button type="button" class="week-list-row ${complete ? "done" : ""}" data-progress-week="${weekNumber}"><span class="week-row-title">${esc(formatWeekRange(state.startDate, weekNumber))}${weekNumber === actualWeek ? '<small class="current-tag">Aktuelle Woche</small>' : ""}</span><span class="week-row-count">${locked ? `${icon("lock")} Gesperrt` : complete ? `8 / 8 ${icon("check")}` : `${dailies + cores} / 8`}</span></button>`;
+    weekList += `<button type="button" class="week-list-row ${complete ? "done" : ""}" data-progress-week="${weekNumber}"><span class="week-row-title">Woche ${weekNumber} · ${formatWeekRange(weekNumber)}${weekNumber === actualWeek ? '<small class="current-tag">Aktuelle Woche</small>' : ""}</span><span class="week-row-count">${locked ? `${icon("lock")} Gesperrt` : complete ? `8 / 8 ${icon("check")}` : `${dailies + cores} / 8`}</span></button>`;
   }
+  const completed = dailyTotal + coreTotal;
+  const ratio = completed / 80;
+  const percent = Math.round(ratio * 100);
+  const fillPercent = `${(Math.pow(ratio, 0.7) * 100).toFixed(1)}%`;
   app.innerHTML = `
     <section class="panel">
       <h2 class="screen-title">Fortschritt</h2>
-      <div class="progress-ring-wrap"><div class="progress-ring" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${totals.percent}" aria-label="Fortschritt" style="--fill-pct:${fillPercent};--ring-fill:${ringFill}">
-        <svg class="progress-ring-svg" viewBox="0 0 160 160" aria-hidden="true"><circle class="progress-ring-track" cx="80" cy="80" r="73"></circle><circle class="progress-ring-progress" cx="80" cy="80" r="73" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="${progressOffset}" transform="rotate(-90 80 80)"></circle></svg>
-        <div class="progress-disc"><span>${totals.percent}%</span></div>${appIcon()}
+      <div class="progress-ring-wrap"><div class="progress-ring" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}" aria-label="Fortschritt" style="--fill-pct:${fillPercent}">
+        <svg class="progress-ring-svg" viewBox="0 0 160 160" aria-hidden="true"><circle class="progress-ring-track" cx="80" cy="80" r="73"></circle><circle class="progress-ring-progress" cx="80" cy="80" r="73" pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="${100 - ratio * 100}" transform="rotate(-90 80 80)"></circle></svg>
+        <div class="progress-disc"><span>${percent}%</span></div>${appIcon()}
       </div></div>
       <div class="progress-stats">
-        <div class="stat-tile daily-stat"><strong>Daily</strong><span>${totals.dailies} / 60</span></div>
-        <div class="stat-tile core-stat"><strong>Core</strong><span>${totals.cores} / 20</span></div>
+        <div class="stat-tile daily-stat"><strong>Daily</strong><span>${dailyTotal} / 60</span></div>
+        <div class="stat-tile core-stat"><strong>Core</strong><span>${coreTotal} / 20</span></div>
       </div>
-      <p class="overall-total">${totals.completed} von 80 erledigt</p>
+      <p class="overall-total">${completed} von 80 erledigt</p>
       <section class="card">
         <h2>Wochen</h2>
         <div class="week-list">${weekList}</div>
@@ -499,7 +425,6 @@ function confirmReset() {
     title: "Alles zurücksetzen?",
     body: "<p>Programm und Fortschritt werden auf diesem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.</p>",
     action: "Zurücksetzen",
-    danger: true,
     onConfirm: () => {
       localStorage.removeItem(STORAGE_KEY);
       state = null;
@@ -507,64 +432,39 @@ function confirmReset() {
       pendingProgram = null;
       currentScreen = "week";
       currentWeek = 1;
-      bottomNav.hidden = true;
       render();
     }
   });
 }
 
-function pushRoute(screen) {
-  history.pushState({ screen }, "", `#${screen}`);
-  setScreen(screen);
+for (const screen of ["week", "progress", "settings"]) {
+  const button = document.getElementById(`nav-${screen}`);
+  button.innerHTML = icon(screen);
+  button.addEventListener("click", () => {
+    history.pushState(null, "", `#${screen}`);
+    currentScreen = screen;
+    render();
+  });
 }
 
-document.getElementById("nav-week").innerHTML = `${icon("week")}<span>Woche</span>`;
-document.getElementById("nav-progress").innerHTML = `${icon("progress")}<span>Fortschritt</span>`;
-document.getElementById("nav-settings").innerHTML = `${icon("settings")}<span>Einstellungen</span>`;
-document.getElementById("nav-week").addEventListener("click", () => pushRoute("week"));
-document.getElementById("nav-progress").addEventListener("click", () => pushRoute("progress"));
-document.getElementById("nav-settings").addEventListener("click", () => pushRoute("settings"));
-
-window.addEventListener("popstate", event => {
+window.addEventListener("popstate", () => {
   if (document.getElementById("app-dialog")) {
     closeDialog();
     return;
   }
-  if (document.querySelector(".sheet-scrim")) {
-    pendingProgram = null;
-    bottomNav.hidden = false;
-    currentScreen = "settings";
-    render();
-    return;
-  }
-  currentScreen = event.state?.screen || (location.hash.slice(1) === "progress"
-      ? "progress" : location.hash.slice(1) === "settings" ? "settings"
-          : "week");
+  currentScreen = screenFromHash();
   render();
 });
 
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && document.getElementById("app-dialog")) closeDialog();
+  if (event.key === "Escape") closeDialog();
 });
 
-async function persistStorage() {
-  if (navigator.storage && typeof navigator.storage.persist === "function") {
-    try { await navigator.storage.persist(); } catch (_) {}
-  }
-}
-
-async function registerServiceWorker() {
-  if ("serviceWorker" in navigator) {
-    try { await navigator.serviceWorker.register("sw.js", { scope: "./" }); } catch (_) {}
-  }
-}
-
-persistStorage();
-registerServiceWorker();
+navigator.storage?.persist?.().catch(() => {});
+navigator.serviceWorker?.register("sw.js").catch(() => {});
 state = readStoredState();
 if (state) {
   currentWeek = getCurrentWeek();
-  const hashScreen = location.hash.slice(1);
-  currentScreen = ["week", "progress", "settings"].includes(hashScreen) ? hashScreen : "week";
+  currentScreen = screenFromHash();
 }
 render();

@@ -120,9 +120,9 @@ test("current-week Daily slots use weekday abbreviations", () => {
 
 test("progress ring exposes accessible progress and formula-based fill at key values", () => {
   const cases = [
-    { completedSessions: 0, percent: 0, fill: "#e8f6ee", offset: "100" },
-    { completedSessions: 6, percent: 8, fill: "#d6efe2", offset: "92.5" },
-    { completedSessions: 80, percent: 100, fill: "#7ccba2", offset: "0" }
+    { completedSessions: 0, percent: 0, fill: "0.0%", offset: "100" },
+    { completedSessions: 6, percent: 8, fill: "16.3%", offset: "92.5" },
+    { completedSessions: 80, percent: 100, fill: "100.0%", offset: "0" }
   ];
 
   for (const { completedSessions, percent, fill, offset } of cases) {
@@ -135,7 +135,7 @@ test("progress ring exposes accessible progress and formula-based fill at key va
     assert.match(ring, /aria-valuemax="100"/);
     assert.match(ring, new RegExp(`aria-valuenow="${percent}"`));
     assert.match(ring, /aria-label="Fortschritt"/);
-    assert.match(ring, new RegExp(`--ring-fill:${fill}`));
+    assert.match(ring, new RegExp(`--fill-pct:${fill}`));
     assert.match(app.innerHTML, new RegExp(`stroke-dashoffset="${offset}"`));
     assert.match(app.innerHTML, new RegExp(`<span>${percent}%<\\/span>`));
   }
